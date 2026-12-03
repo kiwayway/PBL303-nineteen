@@ -7,11 +7,6 @@
     <p class="mt-1 text-sm text-ink/60">Orderan dari pembeli untuk jasamu. Kerjakan yang sudah dibayar, lalu kirim hasilnya. Dana cair setelah pembeli menerima. Mau belanja jasa lain? <a class="font-semibold text-brand underline" href="/jasa">Jelajahi jasa</a>.</p></div>
     <a href="{{ url_for('finance.seller_finance') }}" class="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-dark">Keuangan →</a>
   </div>
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for cat, msg in messages %}
-    <p class="mt-4 rounded-xl border px-4 py-3 text-sm font-medium {% if cat == 'error' %}border-red-200 bg-red-50 text-red-800{% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %}">{{ msg }}</p>
-    {% endfor %}
-  {% endwith %}
 
   <div class="mt-6 space-y-4">
   {% for i in rows %}
