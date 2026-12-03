@@ -1,0 +1,215 @@
+/*
+ * Nineteen Studios — Toast Notification
+ *
+ * Gaya untuk sistem notifikasi pop-up terpusat (lihat static/js/toast.js dan
+ * templates/components/flash.html). Semua kelas berawalan "nt-" agar tidak bentrok
+ * dengan utilitas Tailwind; tidak ada gaya global yang diubah.
+ *
+ * Palet: primary #2F7BF5 · dark #1F5FD0 · soft #EAF3FF · ink #1B2A4A · font Plus Jakarta Sans.
+ */
+
+:root {
+  --nt-z: 10000;            /* di atas navbar (z-40), header admin (z-30), tombol "ke atas" (z-50); di bawah loader (99999) */
+  --nt-width: 380px;
+  --nt-gap: 10px;
+  --nt-edge: 16px;          /* jarak ke tepi layar (desktop/tablet) */
+  --nt-ink: #1B2A4A;
+  --nt-ink-soft: #4A5878;
+  --nt-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- Wadah: mengambang di kanan atas, tidak memakan ruang layout ---------- */
+.nt-region {
+  position: fixed;
+  z-index: var(--nt-z);
+  top: calc(env(safe-area-inset-top, 0px) + var(--nt-edge));
+  right: calc(env(safe-area-inset-right, 0px) + var(--nt-edge));
+  width: min(var(--nt-width), calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - (var(--nt-edge) * 2)));
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;      /* area kosong di antara toast tetap bisa diklik menembus */
+  font-family: var(--nt-font);
+}
+
+/* Pembungkus tiap toast: menganimasikan tinggi (muncul/hilang) supaya tumpukan bergeser mulus */
+.nt-item {
+  display: grid;
+  grid-template-rows: 1fr;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-bottom: var(--nt-gap);
+  pointer-events: none;
+  animation: nt-expand 260ms ease-out backwards;
+}
+.nt-item.is-leaving {
+  grid-template-rows: 0fr;
+  padding-bottom: 0;
+  animation: none;
+  transition: grid-template-rows 240ms ease, padding-bottom 240ms ease;
+}
+
+/* ---------- Kartu toast ---------- */
+.nt-toast {
+  --nt-accent: #2F7BF5;
+  --nt-soft: #EAF3FF;
+  --nt-icon: #1F5FD0;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: start;
+  padding: 14px 10px 17px 14px;
+  box-sizing: border-box;
+  background: #fff;
+  color: var(--nt-ink);
+  border: 1px solid rgba(27, 42, 74, .08);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px -10px rgba(27, 42, 74, .28), 0 2px 8px rgba(27, 42, 74, .08);
+  pointer-events: auto;
+  font: 500 13px/1.45 var(--nt-font);
+  animation: nt-in-x 320ms cubic-bezier(.21, 1.02, .73, 1) both;
+}
+.nt-item.is-leaving .nt-toast { animation: nt-out 240ms ease-in both; }
+
+.nt-toast--success { --nt-accent: #16A34A; --nt-soft: #E7F8EE; --nt-icon: #15803D; }
+.nt-toast--error   { --nt-accent: #DC2626; --nt-soft: #FDECEC; --nt-icon: #B91C1C; }
+.nt-toast--warning { --nt-accent: #F59E0B; --nt-soft: #FFF4DB; --nt-icon: #B45309; }
+.nt-toast--info    { --nt-accent: #2F7BF5; --nt-soft: #EAF3FF; --nt-icon: #1F5FD0; }
+
+.nt-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--nt-soft);
+  color: var(--nt-icon);
+}
+.nt-icon svg { display: block; width: 18px; height: 18px; }
+
+.nt-body { min-width: 0; padding-top: 1px; }
+.nt-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--nt-ink);
+}
+.nt-message {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--nt-ink-soft);
+  overflow-wrap: anywhere;   /* pesan/URL panjang tidak membuat toast melebar */
+}
+
+.nt-close {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #6B7896;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.nt-close::after { content: ""; position: absolute; inset: -6px; }   /* area sentuh lebih besar di HP */
+.nt-close svg { display: block; width: 16px; height: 16px; }
+.nt-close:hover { background: var(--nt-soft); color: var(--nt-icon); }
+.nt-close:focus-visible { outline: 2px solid #2F7BF5; outline-offset: 1px; }
+
+/* Indikator sisa waktu (diatur skalanya oleh toast.js) */
+.nt-progress {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: rgba(27, 42, 74, .06);
+}
+.nt-progress__bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--nt-accent);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/* ---------- Animasi ---------- */
+@keyframes nt-expand { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+@keyframes nt-in-x { from { opacity: 0; transform: translate3d(28px, 0, 0) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes nt-in-y { from { opacity: 0; transform: translate3d(0, -14px, 0) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes nt-out  { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(28px, 0, 0) scale(.98); } }
+
+/* ---------- Smartphone: selebar layar (dengan margin), masuk dari atas ---------- */
+@media (max-width: 639px) {
+  :root { --nt-edge: 12px; }
+  .nt-region {
+    left: calc(env(safe-area-inset-left, 0px) + var(--nt-edge));
+    width: auto;
+  }
+  .nt-toast { animation-name: nt-in-y; }
+  .nt-item.is-leaving .nt-toast { animation-name: nt-out-y; }
+  @keyframes nt-out-y { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, -14px, 0) scale(.98); } }
+}
+
+/* ---------- Kurangi gerak: tanpa animasi masuk/keluar (bar waktu tetap ada karena informatif) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .nt-item,
+  .nt-item.is-leaving,
+  .nt-toast,
+  .nt-item.is-leaving .nt-toast { animation: none !important; transition: none !important; }
+  .nt-close { transition: none; }
+}
+
+/* ---------- Mode kontras tinggi & cetak ---------- */
+@media (forced-colors: active) {
+  .nt-toast { border: 1px solid CanvasText; }
+  .nt-progress__bar { background: Highlight; }
+}
+@media print { .nt-region, .nt-source { display: none !important; } }
+
+/* ---------- Cadangan tanpa JavaScript ----------
+   flash.html merender pesan sebagai daftar ini; toast.js membacanya lalu menghapusnya.
+   Bila JavaScript mati, pesan tetap terbaca (tidak hilang diam-diam). */
+.nt-source {
+  position: fixed;
+  z-index: var(--nt-z);
+  top: calc(env(safe-area-inset-top, 0px) + var(--nt-edge));
+  right: calc(env(safe-area-inset-right, 0px) + var(--nt-edge));
+  width: min(var(--nt-width), calc(100vw - (var(--nt-edge) * 2)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--nt-font);
+}
+.nt-source > li {
+  margin: 0 0 var(--nt-gap);
+  padding: 12px 14px;
+  background: #fff;
+  color: var(--nt-ink);
+  border: 1px solid rgba(27, 42, 74, .08);
+  border-left: 4px solid #2F7BF5;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px -10px rgba(27, 42, 74, .28);
+  font: 500 13px/1.45 var(--nt-font);
+  overflow-wrap: anywhere;
+}
+.nt-source > li[data-toast-category="success"] { border-left-color: #16A34A; }
+.nt-source > li[data-toast-category="error"]   { border-left-color: #DC2626; }
+.nt-source > li[data-toast-category="warning"] { border-left-color: #F59E0B; }
+@media (scripting: enabled) { .nt-source { display: none; } }   /* JS aktif: daftar disembunyikan sebelum toast dibuat (tanpa kedip) */

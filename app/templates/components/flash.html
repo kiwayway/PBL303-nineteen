@@ -1,11 +1,26 @@
-{# Pesan sekali tampil (flash). Pakai: {% include "components/flash.html" %} tepat setelah navbar. #}
+{#
+  TOAST NOTIFICATION: satu-satunya tempat pesan flash Flask dikonsumsi.
+
+  Dipasang SEKALI, di awal <body>, pada layout induk: base.html (dipakai situs publik, customer, seller,
+  admin) dan auth/_base.html (halaman autentikasi). Jangan di-include lagi di template lain: Flask hanya
+  menyerahkan pesan satu kali per render, dan include ganda membuat toast ganda.
+  Jangan juga memanggil get_flashed_messages() di template lain.
+
+  Cara kerja:
+    - Pesan dirender sebagai <ul data-toast-source> (di-escape otomatis oleh Jinja, tanpa |safe).
+    - static/js/toast.js membaca daftar itu, menghapusnya, lalu menampilkan toast di kanan atas.
+    - Tanpa JavaScript, daftar tetap tampil sebagai kartu sederhana sehingga pesan tidak hilang.
+  Jenis (kategori flash): success, error, warning, info. Kategori lain ("message") ditampilkan sebagai info.
+  Dokumentasi: docs/TOAST-NOTIFICATION.md
+#}
 {% with messages = get_flashed_messages(with_categories=true) %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/toast.css') }}">
+<script src="{{ url_for('static', filename='js/toast.js') }}" defer></script>
+<div class="nt-region" data-toast-region></div>
 {% if messages %}
-<div class="mx-auto max-w-5xl px-4 pt-4 sm:px-5">
-  {% for cat, msg in messages %}
-  <p role="{{ 'alert' if cat == 'error' else 'status' }}"
-     class="mb-2 rounded-xl border px-4 py-3 text-sm font-medium {% if cat == 'error' %}border-red-200 bg-red-50 text-red-800{% elif cat == 'warning' %}border-amber-200 bg-amber-50 text-amber-900{% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %}">{{ msg }}</p>
+<ul class="nt-source" data-toast-source>
+  {% for category, message in messages %}<li data-toast-category="{{ category }}">{{ message }}</li>
   {% endfor %}
-</div>
+</ul>
 {% endif %}
 {% endwith %}

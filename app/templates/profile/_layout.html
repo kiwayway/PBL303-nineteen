@@ -24,12 +24,6 @@
     </aside>
 
     <main id="konten" class="min-w-0">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for cat, msg in messages %}
-        <div role="{{ 'alert' if cat == 'error' else 'status' }}" class="mb-4 rounded-xl border px-4 py-3 text-sm font-medium
-          {% if cat == 'error' %}border-red-200 bg-red-50 text-red-800{% elif cat == 'warning' %}border-orange-200 bg-orange-50 text-orange-900{% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %}">{{ msg }}</div>
-        {% endfor %}
-      {% endwith %}
       {% block content %}{% endblock %}
     </main>
   </div>

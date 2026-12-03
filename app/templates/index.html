@@ -23,16 +23,6 @@
 {% include "components/navbar.html" %}
 
 <main>
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    <div class="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8">
-      {% for cat, msg in messages %}
-      <div class="mb-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{{ msg }}</div>
-      {% endfor %}
-    </div>
-    {% endif %}
-  {% endwith %}
-
   <!-- HERO: latar biru muda, judul biru, bulatan kuning, maskot naga -->
   <section class="relative isolate overflow-hidden bg-gradient-to-br from-brand-soft via-[#F4F8FF] to-white">
     <div aria-hidden="true" class="absolute -left-16 top-24 -z-10 h-40 w-40 rounded-full bg-blue-200/50 blur-2xl"></div>

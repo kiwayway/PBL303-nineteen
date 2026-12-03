@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% macro info(p) %}<h3 class="font-bold">{{ p.name }}</h3><p class="mt-1 text-sm text-slate-500">{{ p.description or 'Paket layanan ' ~ p.name }}</p><p class="mt-3 text-xl font-bold text-brand">{{ p.price|rupiah }}</p><p class="text-xs text-slate-500">{{ p.duration_days }} hari pengerjaan</p>{% endmacro %}
-{% block body %}{% include "components/navbar.html" %}{% include "components/flash.html" %}
+{% block body %}{% include "components/navbar.html" %}
 <main class="mx-auto max-w-6xl px-5 py-10"><a href="{{ url_for('catalog.list_services') }}" class="text-sm font-semibold text-brand">← Semua jasa</a>
 <div class="mt-5 grid gap-8 lg:grid-cols-[1.15fr_.85fr]"><section>
 <div class="overflow-hidden rounded-3xl bg-slate-100">{% if service.image %}<img src="{{ url_for('static', filename=service.image) }}" alt="{{ service.title }}" class="max-h-[440px] w-full object-cover">{% else %}<div class="flex aspect-video items-center justify-center text-5xl font-bold text-brand">nineteen.</div>{% endif %}</div>
